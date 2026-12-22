@@ -149,11 +149,6 @@ public abstract class AbstractUserProfileTest extends AbstractTestRealmKeycloakT
             }
 
             @Override
-            public void resetAuthentication() {
-
-            }
-
-            @Override
             public Set<String> getRequiredActions() {
                 return null;
             }

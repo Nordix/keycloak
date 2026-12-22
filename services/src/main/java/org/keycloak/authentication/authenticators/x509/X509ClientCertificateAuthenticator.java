@@ -50,7 +50,6 @@ import static org.keycloak.authentication.authenticators.util.AuthenticatorUtils
 public class X509ClientCertificateAuthenticator extends AbstractX509ClientCertificateAuthenticator {
 
     private final static Logger logger = Logger.getLogger(X509ClientCertificateAuthenticator.class);
-    private static final String SKIP_X509 = "SKIP_X509";
 
     public X509ClientCertificateAuthenticator(boolean legacyCriticalBehavior) {
         super(legacyCriticalBehavior);
@@ -63,11 +62,6 @@ public class X509ClientCertificateAuthenticator extends AbstractX509ClientCertif
 
     @Override
     public void authenticate(AuthenticationFlowContext context) {
-
-        if (context.getAuthenticationSession().getAuthNote(SKIP_X509) != null) {
-            context.attempted();
-            return;
-        }
 
         try {
 
@@ -275,21 +269,15 @@ public class X509ClientCertificateAuthenticator extends AbstractX509ClientCertif
     public void action(AuthenticationFlowContext context) {
         MultivaluedMap<String, String> formData = context.getHttpRequest().getDecodedFormParameters();
         if (formData.containsKey("cancel")) {
-            resetFlow(context);
+            context.clearUser();
+            context.attempted();
             return;
         }
-        UserModel user = context.getUser();
-        boolean canAuthenticate = !invalidUser(context, user) && userEnabled(context, user)
-                && getDisabledByBruteForceEventError(context, user) == null;
-        if (canAuthenticate) {
+        if (context.getUser() != null) {
             recordX509CertificateAuditDataViaContextEvent(context);
             context.success(UserCredentialModel.CLIENT_CERT);
             return;
         }
-        resetFlow(context);
-    }
-
-    private void resetFlow(AuthenticationFlowContext context) {
-        context.resetFlow(() -> context.getAuthenticationSession().setAuthNote(SKIP_X509, "true"));
+        context.attempted();
     }
 }
