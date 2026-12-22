@@ -44,7 +44,6 @@ class BackchannelAuthenticationEndpointSignedRequestParser extends BackchannelAu
     private final JsonNode requestParams;
 
     public BackchannelAuthenticationEndpointSignedRequestParser(KeycloakSession session, String signedAuthReq, ClientModel client, CibaConfig config) throws Exception {
-        super(session);
         JOSE jwt = JOSEParser.parse(signedAuthReq);
 
         if (jwt instanceof JWE) {
@@ -80,13 +79,6 @@ class BackchannelAuthenticationEndpointSignedRequestParser extends BackchannelAu
         }
 
         session.setAttribute(BackchannelAuthenticationEndpointRequestParser.CIBA_SIGNED_AUTHENTICATION_REQUEST, requestParams);
-    }
-
-    @Override
-    protected boolean rejectOversizedParameters() {
-        // The signed request is parsed after the unsigned form body: ignoring an oversized claim would keep the
-        // unsigned body value instead of the signed one.
-        return true;
     }
 
     @Override
